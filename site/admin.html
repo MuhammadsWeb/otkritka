@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://ntfy.sh; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Админка открытки</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<form id="login" class="panel">
+  <h1>Админка</h1>
+  <input type="text" name="username" autocomplete="username" value="otkritka" hidden>
+  <label>Пароль<input id="pass" type="password" autocomplete="current-password" required></label>
+  <button class="main" type="submit">Войти</button>
+  <p id="loginMsg" class="note" role="status"></p>
+</form>
+<div id="panel" class="wrap" hidden>
+  <header><h1>Админка</h1><button id="logout" class="back" type="button">Выйти</button></header>
+  <section class="panel">
+    <div class="head"><h2>Её ответы</h2><button id="refresh" class="ghost" type="button">Обновить</button></div>
+    <p id="ansMsg" class="note" role="status"></p>
+    <div id="answers" class="stack"></div>
+  </section>
+  <form id="edit" class="panel">
+    <h2>Когда и где</h2>
+    <label>Дни<span class="note">Если дней нет или все прошли, она увидит ближайшие 7 дней.</span></label>
+    <div id="dates" class="chips"></div>
+    <div class="own"><input id="dateIn" type="date" aria-label="Новый день"><button id="dateAdd" class="ghost" type="button">Добавить</button></div>
+    <label>Время</label>
+    <div id="times" class="chips"></div>
+    <div class="own"><input id="timeIn" type="time" aria-label="Новое время"><button id="timeAdd" class="ghost" type="button">Добавить</button></div>
+    <label>Места, каждое с новой строки<textarea data-list="places" rows="6"></textarea></label>
+    <label>Темы и занятия, каждое с новой строки<textarea data-list="topics" rows="5"></textarea></label>
+    <label class="check"><input type="checkbox" data-f="allowCustom"> Она может предложить свой вариант</label>
+    <h2>Тексты</h2>
+    <label>Её имя (необязательно; его увидит любой, у кого есть ссылка)<input data-f="name" maxlength="40"></label>
+    <label>На конверте<input data-f="hello" maxlength="60" required></label>
+    <label>Первый вопрос<input data-f="moodQuestion" maxlength="80" required></label>
+    <label>Ответы на первый вопрос. После черты | твоя реплика<textarea data-list="moods" rows="6"></textarea></label>
+    <label>Главный вопрос<input data-f="ask" maxlength="120" required></label>
+    <div class="own even"><label>Кнопка «да»<input data-f="yes" maxlength="20" required></label><label>Кнопка «нет»<input data-f="no" maxlength="20" required></label></div>
+    <label>Что пишет убегающая кнопка. Сколько строк, столько раз она убежит<textarea data-list="noPhrases" rows="7"></textarea></label>
+    <label>Когда «нет» исчезла<input data-f="noGone" maxlength="120"></label>
+    <label>Заголовок в конце<input data-f="finalTitle" maxlength="60" required></label>
+    <label>Текст в конце<input data-f="finalText" maxlength="160"></label>
+    <h2>Чтобы она могла написать тебе</h2>
+    <p class="note">Необязательно. Эти данные увидит любой, у кого есть ссылка.</p>
+    <label>Твой Telegram<input data-f="telegram" placeholder="username" maxlength="40"></label>
+    <label>Твой WhatsApp<input data-f="whatsapp" inputmode="tel" placeholder="996..." maxlength="20"></label>
+    <div class="save"><p id="saveMsg" class="note" role="status"></p><a id="look" class="ghost" href="index.html?preview=1" target="_blank">Посмотреть</a><button id="save" class="main" type="submit">Сохранить</button></div>
+  </form>
+  <section class="panel">
+    <h2>QR-код</h2>
+    <img src="qr.png" alt="QR-код открытки" width="220" height="220">
+    <a class="ghost" href="qr.png" download="otkritka-qr.png">Скачать QR</a>
+    <h2>Уведомления на телефон</h2>
+    <p>Поставь приложение ntfy и подпишись на канал:</p>
+    <p><code id="topic"></code></p>
+  </section>
+</div>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

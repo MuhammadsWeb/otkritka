@@ -1,0 +1,21 @@
+{
+  "answers": "otkritka-3d6356ec4e3dccc6-a",
+  "config": "otkritka-3d6356ec4e3dccc6-c",
+  "answerPub": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "e-66aSrYx1-GmIrGhMMk-6barptzXBBGcNmMmbvfqrI",
+    "y": "PMJOgaYqzKuXYjayvbybfwEYAECF6MGImx8ZrPKUTrM"
+  },
+  "configPub": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "mc31_iyJvObSAdAJdNSFb3c8znH2PGEwWVbdIJiIsbs",
+    "y": "lNTdkYk03CxHAv0bDwY2jea823MuAiJRnpBr9uleRkg"
+  },
+  "box": {
+    "salt": "CmBvTqAdzlUxPdvPbCr8qw",
+    "iv": "xEa6c549hfM3LS_Q",
+    "ct": "79YXlB1ABKv9l7dGSzv7IybCzwWjHZU_ayf0JAilAnMW25gDiO2U9y6kLGJDXOc9YLz4WYConSYpi43Ph5TLoa_GdBWaSVyrks20jokaZ_JirJXYk3lIWSukKbErsMG8Gpj0dbrVWu9xMPAiMMWJiZb6fwMUjMc3mOIGadMOnnQGWnOEBAgiBrmHSOAzA144KfWqekoOvbmEGZ09h5tL8RAr6NsNu0kV-H26Usjf4negr6X-X1gfTjNVhP7NbFlvqV0eVGvY-1Zo9OnIeE2fy3Mx4P3ZNu_Mb3uwzzLZ4YdKU3eGFFHriAGmSaroZszX1jYqAPATBUIrki3rjudHSUCGHYYbq49B3WPHiF-rJ0hu5uL-GLpWJ-_VhSIgegDcCd4AA7azM2P-SpixsG2MT97i0hfHBHLSzkTrf7ZPRrr3uiSDgBtuNIXyFV6CZsAQ-qkue5vviHWh7CCLFFLc9mcaAd62wG3xLAC1zZtI4509o5rwOzmCNy9fevNdW8rv3hQN6U7d-qPJqPOpJg"
+  }
+}
