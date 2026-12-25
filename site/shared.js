@@ -3,7 +3,8 @@ const te = new TextEncoder(), td = new TextDecoder();
 const EC = { name: 'ECDH', namedCurve: 'P-256' };
 const DSA = { name: 'ECDSA', namedCurve: 'P-256' };
 const SIG = { name: 'ECDSA', hash: 'SHA-256' };
-export const NTFY = 'https://ntfy.sh';
+// Открытые серверы ntfy. ntfy.sh не принимает отправку с github.io, поэтому используем три других сразу.
+export const SERVERS = ['https://ntfy.adminforge.de', 'https://ntfy.hostux.net', 'https://ntfy.tedomum.fr'];
 
 export const b64 = (buf) => {
   let s = '';
@@ -63,15 +64,21 @@ export async function unlock(box, password) {
 }
 
 // --- Доставка ---
-export async function publish(topic, title, message, timeout = 12000) {
-  const r = await fetch(NTFY + '/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic, title, message }), signal: AbortSignal.timeout(timeout) });
-  if (!r.ok) throw new Error('ntfy ' + r.status);
-  return r.json();
+// Достаточно, чтобы сообщение принял хотя бы один сервер; остальные служат запасом.
+export function publish(topic, title, message, timeout = 12000) {
+  return Promise.any(SERVERS.map(async (s) => {
+    const r = await fetch(s + '/', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic, title, message }), signal: AbortSignal.timeout(timeout) });
+    if (!r.ok) throw new Error('ntfy ' + r.status);
+  }));
 }
 export async function poll(topic, timeout = 10000) {
-  const r = await fetch(`${NTFY}/${topic}/json?poll=1&since=all`, { signal: AbortSignal.timeout(timeout), cache: 'no-store' });
-  if (!r.ok) throw new Error('ntfy ' + r.status);
-  return (await r.text()).split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((m) => m.event === 'message' && m.message);
+  const all = await Promise.allSettled(SERVERS.map(async (s) => {
+    const r = await fetch(`${s}/${topic}/json?poll=1&since=all`, { signal: AbortSignal.timeout(timeout), cache: 'no-store' });
+    if (!r.ok) throw new Error('ntfy ' + r.status);
+    return (await r.text()).split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((m) => m.event === 'message' && m.message);
+  }));
+  if (all.every((x) => x.status === 'rejected')) throw all[0].reason;
+  return all.flatMap((x) => x.value ?? []);
 }
 export const payloadOf = (m) => m.message.trim().split(/\s+/).pop();
 
