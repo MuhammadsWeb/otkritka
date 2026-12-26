@@ -2,7 +2,10 @@
 @font-face{font-family:Yeseva;src:url(fonts/yeseva-latin.woff2);unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
 @font-face{font-family:Golos;src:url(fonts/golos-cyrillic.woff2);font-weight:400 900;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
 @font-face{font-family:Golos;src:url(fonts/golos-latin.woff2);font-weight:400 900;unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
-:root{--pink:#ffbfd3;--ink:#4b0a26;--soft:#8a4560;--red:#d81e4a;--blue:#2b63c6;--paper:#fff;--line:#f3cad7}
+:root{--out:#4b0a26;--pink:#ffbfd3;--ink:#4b0a26;--soft:#8a4560;--red:#d81e4a;--blue:#2b63c6;--paper:#fff;--line:#f3cad7}
+[data-theme=night]{--pink:#231a4d;--out:#fff;--red:#7a3fd0;--blue:#e0578f}
+[data-theme=sky]{--pink:#b9dcf7;--red:#c92f55;--blue:#1f6fb5}
+[data-theme=green]{--pink:#0f4a37;--out:#fff;--red:#c62839;--blue:#1c7a56}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{background:var(--pink);-webkit-text-size-adjust:100%}
@@ -11,7 +14,7 @@ button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 h1,h2{font-family:Yeseva,Georgia,serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
-h1{font-size:clamp(32px,9vw,46px)}h2{font-size:22px}p{margin:0}
+h1{font-size:clamp(28px,8vw,44px);overflow-wrap:anywhere;hyphens:auto}h2{font-size:22px}p{margin:0}
 #app{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
 /* Открытка с авиапочтовой каймой */
 .card{width:min(100%,480px);padding:10px;border-radius:14px;background:repeating-linear-gradient(-45deg,var(--red) 0 16px,#fff 16px 28px,var(--blue) 28px 44px,#fff 44px 56px);box-shadow:0 18px 40px -18px rgba(120,10,55,.55);animation:in .45s cubic-bezier(.2,.8,.3,1)}
@@ -26,7 +29,7 @@ h1{font-size:clamp(32px,9vw,46px)}h2{font-size:22px}p{margin:0}
 .opt:hover{border-color:var(--red)}.opt[aria-pressed=true]{border-color:var(--red);background:#fff0f4}
 .opt small{display:block;color:var(--soft)}
 .main{min-height:54px;padding:13px 26px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:650;font-size:18px;text-decoration:none;text-align:center}
-.main:hover{background:#bb143c}.main:disabled{opacity:.45;cursor:default}
+.main:hover{filter:brightness(.88)}.main:disabled{opacity:.45;cursor:default}
 .ghost{min-height:50px;padding:11px 18px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-weight:600;color:var(--ink);text-align:center;text-decoration:none}
 .duel{display:flex;align-items:center;justify-content:center;gap:16px;min-height:170px;padding:10px 0}
 .duel .main{transform:scale(var(--s,1));transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
@@ -51,3 +54,8 @@ dl{margin:0;display:grid;border-top:2px solid var(--line)}dl div{display:grid;gr
 @keyframes fall{to{transform:translateY(110vh) rotate(500deg)}}
 @media(max-width:360px){.inner{padding:20px 16px}.opts.two{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.c-red{fill:var(--red)}.c-blue{fill:var(--blue)}.c-pink{fill:#ffbfd3}.env h1{color:var(--out)}
+.verse{white-space:pre-line;font-size:19px;line-height:1.6;overflow-wrap:anywhere}
+.count{font-size:22px}.count b{font:400 clamp(64px,20vw,92px)/1 Yeseva,Georgia,serif;color:var(--red)}
+.reveal{list-style:none;margin:0;padding:0;display:grid;gap:10px}.reveal li{padding:13px 16px;border-radius:12px;background:#fff0f4;font-size:18px;overflow-wrap:anywhere;animation:in .35s}
+dl.long div{grid-template-columns:1fr;gap:2px}

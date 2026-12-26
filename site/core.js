@@ -33,19 +33,41 @@ export async function decryptAnswer(text, privJwk) {
   return JSON.parse(td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, key, unb64(ct))));
 }
 
-// --- Настройки: прочитать может сайт, изменить — только владелец (подпись) ---
-export async function signConfig(cfg, privJwk) {
-  const key = await crypto.subtle.importKey('jwk', privJwk, DSA, false, ['sign']);
-  const body = await pipe(te.encode(JSON.stringify(cfg)), new CompressionStream('deflate-raw'));
-  return ['c1', b64(body), b64(await crypto.subtle.sign(SIG, key, body))].join('.');
+// --- Открытки. Запись: c2.<id>.<время>.<содержимое>.<подпись>. Подписать может только владелец. ---
+// Содержимое зашифровано ключом из ссылки, поэтому по одной ссылке нельзя прочитать другие открытки.
+// Особая запись id=main говорит, какую открытку показывает главный QR. Содержимое "-" значит «удалена».
+export const MAX_RECORD = 3900;
+const aes = (k, use) => crypto.subtle.importKey('raw', unb64(k), 'AES-GCM', false, [use]);
+export async function cardKey(id, configPriv) {
+  return b64((await crypto.subtle.digest('SHA-256', te.encode(configPriv.d + '|' + id))).slice(0, 16));
 }
-export async function openConfig(text, pubJwk) {
-  const [v, body, sig] = text.split('.');
-  if (v !== 'c1') throw new Error('format');
-  const key = await crypto.subtle.importKey('jwk', pubJwk, DSA, false, ['verify']);
-  const bytes = unb64(body);
-  if (!(await crypto.subtle.verify(SIG, key, unb64(sig), bytes))) throw new Error('signature');
-  return JSON.parse(td.decode(await pipe(bytes, new DecompressionStream('deflate-raw'))));
+export async function sealCard(card, key) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aes(key, 'encrypt'), await pipe(te.encode(JSON.stringify(card)), new CompressionStream('deflate-raw'))));
+  const all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12);
+  return b64(all);
+}
+export async function openCard(body, key) {
+  const all = unb64(body);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(0, 12) }, await aes(key, 'decrypt'), all.slice(12));
+  return JSON.parse(td.decode(await pipe(pt, new DecompressionStream('deflate-raw'))));
+}
+export const pointer = (id, key) => b64(te.encode(JSON.stringify([id, key])));
+export const readPointer = (body) => JSON.parse(td.decode(unb64(body)));
+export async function signRecord(id, ts, body, privJwk) {
+  const key = await crypto.subtle.importKey('jwk', privJwk, DSA, false, ['sign']), head = `c2.${id}.${ts}.${body}`;
+  return head + '.' + b64(await crypto.subtle.sign(SIG, key, te.encode(head)));
+}
+export async function readRecords(list, pubJwk) {
+  const key = await crypto.subtle.importKey('jwk', pubJwk, DSA, false, ['verify']), out = new Map();
+  await Promise.all([...new Set(list)].map(async (raw) => {
+    try {
+      const [v, id, ts, body, sig] = raw.split('.');
+      if (v !== 'c2' || !(await crypto.subtle.verify(SIG, key, unb64(sig), te.encode(raw.slice(0, raw.lastIndexOf('.')))))) return;
+      if (+ts > (out.get(id)?.ts ?? 0)) out.set(id, { id, ts: +ts, body, raw });
+    } catch { /* чужое или битое сообщение */ }
+  }));
+  return out;
 }
 
 // --- Приватные ключи лежат зашифрованными паролем ---
@@ -82,13 +104,6 @@ export async function poll(topic, timeout = 10000) {
 }
 export const payloadOf = (m) => m.message.trim().split(/\s+/).pop();
 
-export async function newestConfig(messages, base, pubJwk) {
-  let best = base;
-  for (const m of messages) {
-    try { const c = await openConfig(payloadOf(m), pubJwk); if (c.ts > (best?.ts ?? 0)) best = c; } catch { /* чужое или битое сообщение */ }
-  }
-  return best;
-}
 
 // --- Даты (всегда местное время, без сдвига часовых поясов) ---
 const pad = (n) => String(n).padStart(2, '0');

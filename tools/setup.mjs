@@ -2,7 +2,7 @@
 import { writeFileSync, existsSync } from 'node:fs';
 import { randomInt, randomBytes } from 'node:crypto';
 import { homedir } from 'node:os';
-import { lock } from '../site/shared.js';
+import { lock } from '../site/core.js';
 const out = new URL('../site/keys.json', import.meta.url), passFile = `${homedir()}/Projects/otkritka-parol.txt`;
 if ((existsSync(out) || existsSync(passFile)) && !process.argv.includes('--force')) { console.error('Ключи уже есть. Для замены: --force'); process.exit(1); }
 const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
